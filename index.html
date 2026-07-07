@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderLine — Bella Roma Gent (Demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#211E17;
+  --canvas:#F4F1E9;
+  --surface:#FFFFFF;
+  --line:#E5DFD0;
+  --muted:#867F6E;
+  --brand:#1E5B43;
+  --brand-ink:#14402E;
+  --brand-soft:#E3EEE6;
+  --tomato:#D8402C;
+  --tomato-soft:#FBE9E5;
+  --amber:#B97D14;
+  --amber-soft:#F9EFD9;
+  --radius:14px;
+  --display:'Bricolage Grotesque', Georgia, serif;
+  --body:'Instrument Sans', system-ui, sans-serif;
+  --mono:'Spline Sans Mono', ui-monospace, monospace;
+  --shadow:0 1px 2px rgba(33,30,23,.05), 0 8px 24px -12px rgba(33,30,23,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--canvas);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15}
+.mono{font-family:var(--mono)}
+
+/* ---------- Top bar ---------- */
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.01em}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--brand);display:grid;place-items:center;flex:none}
+.brand .mark svg{display:block}
+.resto{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--line);font-weight:600}
+.resto small{color:var(--muted);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.demo-pill{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.controls{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;font-size:13.5px;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:var(--canvas)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-ink)}
+.btn.danger{color:var(--tomato);border-color:var(--tomato)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.hidden{display:none !important}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:2px;padding:0 28px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{appearance:none;border:0;background:none;padding:12px 14px 11px;font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--brand);border-color:var(--brand)}
+
+main{max-width:1240px;margin:0 auto;padding:24px 28px 90px}
+.page-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-size:28px}
+.page-head p{margin:4px 0 0;color:var(--muted)}
+
+/* ---------- KPI cards ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow)}
+.kpi .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .num{font-family:var(--display);font-weight:700;font-size:36px;margin-top:2px}
+.kpi .sub{font-size:12.5px;color:var(--muted)}
+.kpi.hot .num{color:var(--tomato)}
+
+/* ---------- Board columns ---------- */
+.board{display:grid;grid-template-columns:1.15fr 1.15fr 1fr;gap:16px;margin-top:22px;align-items:start}
+.col{background:transparent}
+.col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.col-head h2{font-size:18px}
+.mini-counts{display:flex;gap:6px}
+.mini{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.mini b{color:var(--ink)}
+
+/* ---------- Kitchen tickets (signature element) ---------- */
+.ticket{position:relative;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:12px;padding:11px 14px 9px;margin-top:10px;box-shadow:var(--shadow);transition:box-shadow .3s}
+.ticket.s-new{border-left-color:var(--tomato)}
+.ticket.s-preparing{border-left-color:var(--amber)}
+.ticket.s-ready{border-left-color:var(--brand)}
+.ticket.s-done{border-left-color:var(--line);opacity:.72}
+.ticket .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ticket .id{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ticket .who{font-weight:600;font-size:14.5px}
+.ticket .meta{font-size:12.5px;color:var(--muted)}
+.chip{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.chip.new{background:var(--tomato-soft);color:var(--tomato)}
+.chip.preparing{background:var(--amber-soft);color:var(--amber)}
+.chip.ready,.chip.confirmed{background:var(--brand-soft);color:var(--brand)}
+.chip.done,.chip.requested{background:#EFECE3;color:var(--muted)}
+.chip.requested{background:var(--amber-soft);color:var(--amber)}
+.items{margin:7px 0 0;font-size:14.5px}
+.items div{padding:1px 0}
+.items .q{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-right:6px}
+.tear{position:relative;border-top:1.5px dashed var(--line);margin:9px -14px 7px}
+.tear::before,.tear::after{content:"";position:absolute;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--canvas);border:1px solid var(--line)}
+.tear::before{left:-7px;border-left-color:transparent}
+.tear::after{right:-7px;border-right-color:transparent}
+.ticket .foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-family:var(--mono);font-weight:600;font-size:14px}
+@keyframes ringpulse{0%{box-shadow:0 0 0 0 rgba(216,64,44,.45)}70%{box-shadow:0 0 0 14px rgba(216,64,44,0)}100%{box-shadow:0 0 0 0 rgba(216,64,44,0)}}
+.ticket.fresh{animation:ringpulse 1.6s ease-out 3}
+
+/* Reservations */
+.res .time{font-family:var(--mono);font-weight:600;font-size:16px}
+.res .size{font-family:var(--mono);color:var(--muted);font-size:13px}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;top:74px;right:24px;z-index:80;display:flex;gap:12px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:13px 18px;box-shadow:0 16px 40px -12px rgba(33,30,23,.45);transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+.toast.show{transform:translateX(0)}
+.toast .bell{width:36px;height:36px;border-radius:10px;background:var(--tomato);display:grid;place-items:center;font-size:17px;flex:none}
+.toast b{display:block;font-size:14.5px}
+.toast span{font-size:12.5px;opacity:.75}
+
+/* ---------- Caption (lower third for the video) ---------- */
+.caption{position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);z-index:90;background:var(--ink);color:#fff;font-size:19px;font-weight:600;padding:13px 26px;border-radius:999px;max-width:760px;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;box-shadow:0 16px 40px -10px rgba(33,30,23,.4)}
+.caption.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Intro / Outro overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:100;background:radial-gradient(1200px 700px at 50% 20%, #2B3A30, var(--ink) 70%);color:#fff;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s}
+.overlay.show{opacity:1;pointer-events:auto}
+.overlay .inner{max-width:780px;padding:32px}
+.overlay .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9FC3AC;margin-bottom:18px}
+.overlay h1{font-size:46px;letter-spacing:-.015em}
+.overlay p{font-size:19px;color:#D8D3C6;margin:16px auto 0;max-width:600px}
+.overlay .later{margin-top:26px;font-size:17px;color:#9FC3AC;font-weight:600}
+.overlay .featrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.overlay .featrow span{font-family:var(--mono);font-size:12px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;color:#D8D3C6}
+.overlay .acts{margin-top:30px;display:flex;gap:10px;justify-content:center}
+.overlay .credit{position:absolute;bottom:22px;left:0;right:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:#8A857A}
+.overlay .stagger{opacity:0;transform:translateY(10px)}
+.overlay.show .stagger{animation:rise .7s forwards}
+.overlay.show .d1{animation-delay:.15s}.overlay.show .d2{animation-delay:.9s}.overlay.show .d3{animation-delay:1.7s}.overlay.show .d4{animation-delay:3.4s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ---------- Generic cards / grids ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.section-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+
+/* ---------- Menu page ---------- */
+.menu-row{display:grid;grid-template-columns:44px 1fr 130px 120px 110px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.menu-row:last-child{border-bottom:0}
+.menu-row .tile{width:44px;height:44px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px}
+.menu-row .nm{font-weight:600}
+.menu-row .cat{font-size:12.5px;color:var(--muted)}
+.price-in{font-family:var(--mono);font-size:14px;width:96px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.price-in:focus{border-color:var(--brand);outline:none}
+.avail{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.switch{position:relative;width:42px;height:24px;border-radius:999px;background:#D8D2C2;border:0;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch.on{background:var(--brand)}
+.switch.on::after{left:21px}
+.menu-row.off .nm{color:var(--muted);text-decoration:line-through}
+.menu-row.flash{background:var(--amber-soft);border-radius:10px}
+
+/* ---------- QR page ---------- */
+.qr-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+.qr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.qr-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.qr-card canvas{width:96px;height:96px;image-rendering:pixelated;border-radius:4px}
+.qr-card .t{font-weight:700;font-family:var(--display);margin-top:6px}
+.qr-card .lnk{font-family:var(--mono);font-size:10.5px;color:var(--muted);word-break:break-all}
+.qr-online{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.qr-online canvas{width:84px;height:84px;image-rendering:pixelated;flex:none}
+.qr-online b{font-family:var(--display);font-size:17px}
+.qr-online .lnk{font-family:var(--mono);font-size:12.5px;color:var(--brand)}
+
+/* Phone mockup */
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:262px;background:#171511;border-radius:38px;padding:12px;box-shadow:0 24px 60px -18px rgba(33,30,23,.5)}
+.phone .screen{background:var(--canvas);border-radius:28px;overflow:hidden;position:relative;height:470px;display:flex;flex-direction:column}
+.ph-head{background:var(--brand);color:#fff;padding:14px 16px 12px}
+.ph-head b{font-family:var(--display);font-size:16px;display:block}
+.ph-head span{font-family:var(--mono);font-size:11px;opacity:.85}
+.ph-menu{flex:1;overflow:hidden;padding:10px 12px}
+.ph-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;transition:border-color .25s, background .25s}
+.ph-item .n{font-weight:600;font-size:13px}
+.ph-item .p{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.ph-item .add{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;color:var(--brand);flex:none}
+.ph-item.added{border-color:var(--brand);background:var(--brand-soft)}
+.ph-item.added .add{background:var(--brand);color:#fff;border-color:var(--brand)}
+.ph-cart{background:var(--ink);color:#fff;margin:10px 12px 12px;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;transition:background .2s}
+.ph-cart b{font-family:var(--mono)}
+.ph-cart.press{background:var(--brand)}
+.ph-success{position:absolute;inset:0;background:var(--brand);color:#fff;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.ph-success.show{opacity:1}
+.ph-success .ck{width:58px;height:58px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-size:28px;margin:0 auto 12px}
+.ph-success b{font-family:var(--display);font-size:18px;display:block}
+.ph-success span{font-size:12.5px;opacity:.85}
+
+/* ---------- Settings ---------- */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:8px 16px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button.active{background:var(--brand);color:#fff}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+select,.txt{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.langchips{display:flex;gap:8px;flex-wrap:wrap}
+.langchip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;background:var(--surface);color:var(--muted)}
+.langchip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+@keyframes chippulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.langchip.pulse{animation:chippulse .6s 2}
+.hours{width:100%;border-collapse:collapse;font-size:13.5px}
+.hours td{padding:5px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;font-family:var(--mono);font-size:12.5px}
+.hours tr:last-child td{border-bottom:0}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.set-row .h{font-weight:600}
+.set-row .s{font-size:12.5px;color:var(--muted)}
+
+/* ---------- Reports ---------- */
+.periods{display:inline-flex;gap:6px}
+.periods button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 16px;font-weight:600;font-size:13px;color:var(--muted)}
+.periods button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.channels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.channel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
+.channel .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--brand-soft)}
+.channel .num{font-family:var(--display);font-weight:700;font-size:24px}
+.channel .lbl{font-size:12.5px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:16px}
+.bar-wrap{display:flex;align-items:flex-end;gap:7px;height:150px;margin-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.bar i{display:block;background:var(--brand);border-radius:5px 5px 0 0;transform:scaleY(0);transform-origin:bottom;transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+.bar.amber i{background:var(--amber)}
+.charts.in .bar i,.card.in .bar i{transform:scaleY(1)}
+.bar .x{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:5px}
+.pop-row{display:grid;grid-template-columns:24px 1fr 60px;gap:10px;align-items:center;padding:7px 0}
+.pop-row .rk{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.pop-row .nm{font-weight:600;font-size:14px}
+.pop-row .track{grid-column:2/4;height:7px;border-radius:999px;background:var(--canvas);overflow:hidden;margin-top:-2px}
+.pop-row .track i{display:block;height:100%;background:var(--amber);border-radius:999px;transform:scaleX(0);transform-origin:left;transition:transform .8s ease}
+.card.in .pop-row .track i{transform:scaleX(1)}
+.pop-row .ct{font-family:var(--mono);font-size:12.5px;color:var(--muted);text-align:right}
+table.cust{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+table.cust th{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.cust td{padding:9px 10px;border-bottom:1px solid var(--line)}
+table.cust tr:last-child td{border-bottom:0}
+table.cust .ph{font-family:var(--mono);font-size:12.5px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:2px 8px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1000px){
+  .board{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .qr-layout,.grid-2,.charts{grid-template-columns:1fr}
+  .qr-grid{grid-template-columns:repeat(3,1fr)}
+  .menu-row{grid-template-columns:44px 1fr 96px 96px}
+  .menu-row .avail span{display:none}
+  main{padding:18px 16px 90px}
+  .topbar{padding:10px 16px;flex-wrap:wrap}
+  .controls{margin-left:0;width:100%;justify-content:flex-start}
+  .overlay h1{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO OVERLAY (scene 1) ============ -->
+<div class="overlay" id="introOverlay" aria-hidden="true">
+  <div class="inner">
+    <div class="eyebrow stagger d1">OrderLine · Restaurant demo</div>
+    <h1 class="stagger d2">Missed calls. Mixed-up orders.<br>Reservation chaos.</h1>
+    <p class="stagger d3">Every busy service, the phone keeps ringing while the kitchen falls behind.</p>
+    <div class="later stagger d4">Here's how one screen fixes it &rarr;</div>
+  </div>
+</div>
+
+<!-- ============ OUTRO OVERLAY (scene 10) ============ -->
+<div class="overlay" id="outroOverlay" aria-hidden="true">
+  <div class="inner">
+    <div class="eyebrow stagger d1">OrderLine</div>
+    <h1 class="stagger d1">Fewer missed orders.<br>Faster service. Happier guests.</h1>
+    <p class="stagger d2">Built for restaurants that want fewer missed orders, faster service and better customer management.</p>
+    <div class="featrow stagger d2">
+      <span>AI phone ordering</span><span>Online take-away</span><span>QR table orders</span><span>Reservations</span><span>Reports &amp; loyalty</span>
+    </div>
+    <p class="stagger d3" style="color:#9FC3AC;font-weight:600">Custom AI restaurant ordering systems, dashboards and automation — available for freelance projects.</p>
+    <div class="acts stagger d3">
+      <button class="btn primary" id="btnReplay">Replay demo</button>
+      <button class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)" id="btnCloseOutro">Explore the dashboard</button>
+    </div>
+  </div>
+  <div class="credit">OrderLine · built by BELTH — belth.net</div>
+</div>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h10v9l-1.6-1-1.7 1-1.7-1-1.7 1-1.7-1L3 11V2z" fill="#fff"/><rect x="5" y="4.6" width="6" height="1.3" rx=".6" fill="#1E5B43"/><rect x="5" y="7" width="4" height="1.3" rx=".6" fill="#1E5B43"/></svg>
+    </span>
+    OrderLine
+  </div>
+  <div class="resto">Bella Roma <small>· Gent</small></div>
+  <span class="live"><i></i> live</span>
+  <span class="demo-pill">Demo data</span>
+  <div class="controls">
+    <button class="btn primary" id="btnFull">&#9654; Play demo · 90s</button>
+    <button class="btn" id="btnShort">&#9654; Short · 30s</button>
+    <button class="btn danger hidden" id="btnStop">&#9632; Stop</button>
+    <button class="btn" id="btnSim">+ Simulate order</button>
+    <button class="btn" id="btnSound" aria-pressed="true">&#128276; Sound on</button>
+  </div>
+</header>
+
+<!-- ============ TABS ============ -->
+<nav class="tabs" aria-label="Sections">
+  <button class="tab active" data-page="dashboard">Dashboard</button>
+  <button class="tab" data-page="menu">Menu</button>
+  <button class="tab" data-page="qr">QR codes</button>
+  <button class="tab" data-page="settings">Settings</button>
+  <button class="tab" data-page="reports">Reports</button>
+</nav>
+
+<main>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="page-dashboard">
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Live overview of orders, tables and reservations</p>
+    </div>
+    <span class="mono" style="font-size:12.5px;color:var(--muted)" id="clock">Fri 18:42</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi hot"><div class="lbl">New orders</div><div class="num" id="kpiNew">0</div><div class="sub">waiting for the kitchen</div></div>
+    <div class="kpi"><div class="lbl">In preparation</div><div class="num" id="kpiPrep">0</div><div class="sub">on the pass</div></div>
+    <div class="kpi"><div class="lbl">Reservations today</div><div class="num" id="kpiRes">0</div><div class="sub" id="kpiResSub">0 to confirm</div></div>
+    <div class="kpi"><div class="lbl">Completed today</div><div class="num" id="kpiDone">0</div><div class="sub">picked up &amp; served</div></div>
+  </div>
+
+  <div class="board">
+    <div class="col">
+      <div class="col-head">
+        <h2>Take-away &amp; delivery</h2>
+        <div class="mini-counts" id="cntTakeaway"></div>
+      </div>
+      <div id="listTakeaway"></div>
+    </div>
+    <div class="col">
+      <div class="col-head">
+        <h2>Table orders</h2>
+        <div class="mini-counts" id="cntTable"></div>
+      </div>
+      <div id="listTable"></div>
+    </div>
+    <div class="col">
+      <div class="col-head">
+        <h2>Reservations</h2>
+        <div class="mini-counts" id="cntRes"></div>
+      </div>
+      <div id="listRes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MENU ============ -->
+<section id="page-menu" class="hidden">
+  <div class="page-head">
+    <div>
+      <h1>Menu</h1>
+      <p>Update dishes, prices and availability — changes go live instantly</p>
+    </div>
+    <button class="btn primary" id="btnAddDish">+ Add dish</button>
+  </div>
+  <div class="card" id="menuList"></div>
+</section>
+
+<!-- ============ QR CODES ============ -->
+<section id="page-qr" class="hidden">
+  <div class="page-head">
+    <div>
+      <h1>QR codes &amp; online ordering</h1>
+      <p>One link for take-away, one QR code per table</p>
+    </div>
+  </div>
+  <div class="qr-layout">
+    <div>
+      <div class="card qr-online">
+        <canvas id="qrOnline" width="29" height="29"></canvas>
+        <div>
+          <b>Online ordering link</b>
+          <div class="lnk">orderline.link/bella-roma</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:3px">Share on Google, Instagram or your website — guests order take-away without calling.</div>
+        </div>
+      </div>
+      <div class="section-title">Table QR codes — print and place on each table</div>
+      <div class="qr-grid" id="qrGrid"></div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen" id="phoneApp">
+          <div class="ph-head">
+            <b>Bella Roma</b>
+            <span id="phTableLbl">Table 7 · scan &amp; order</span>
+          </div>
+          <div class="ph-menu" id="phMenu">
+            <div class="ph-item" data-ph="0"><div><div class="n">Pizza Diavola</div><div class="p">&euro;14.50</div></div><button class="add" aria-label="Add Pizza Diavola">+</button></div>
+            <div class="ph-item" data-ph="1"><div><div class="n">Pizza Margherita</div><div class="p">&euro;12.50</div></div><button class="add" aria-label="Add Pizza Margherita">+</button></div>
+            <div class="ph-item" data-ph="2"><div><div class="n">Pasta Carbonara</div><div class="p">&euro;14.00</div></div><button class="add" aria-label="Add Pasta Carbonara">+</button></div>
+            <div class="ph-item" data-ph="3"><div><div class="n">San Pellegrino 50cl</div><div class="p">&euro;3.50</div></div><button class="add" aria-label="Add San Pellegrino">+</button></div>
+            <div class="ph-item" data-ph="4"><div><div class="n">Tiramisu</div><div class="p">&euro;7.50</div></div><button class="add" aria-label="Add Tiramisu">+</button></div>
+          </div>
+          <button class="ph-cart" id="phCart"><span><b id="phCount">0</b> items</span><span>Place order · <b id="phTotal">&euro;0.00</b></span></button>
+          <div class="ph-success" id="phSuccess">
+            <div>
+              <div class="ck">&#10003;</div>
+              <b>Order sent to kitchen</b>
+              <span>Table 7 · Bella Roma</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn" id="btnPlayPhone">&#9654; Play customer order</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="page-settings" class="hidden">
+  <div class="page-head">
+    <div>
+      <h1>Settings</h1>
+      <p>Languages, opening hours, pickup times and loyalty</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Languages</div>
+      <div class="field">
+        <label>Dashboard language</label>
+        <select><option>English</option><option>Nederlands</option><option>Fran&ccedil;ais</option></select>
+      </div>
+      <div class="field">
+        <label>AI phone &amp; ordering assistant — active languages</label>
+        <div class="langchips" id="langChips">
+          <button class="langchip on">Nederlands</button>
+          <button class="langchip on">Fran&ccedil;ais</button>
+          <button class="langchip on">English</button>
+          <button class="langchip on">&#20013;&#25991;</button>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted)">The AI assistant answers calls and QR orders in the guest's own language.</div>
+    </div>
+    <div class="card">
+      <div class="section-title">Restaurant status</div>
+      <div class="field">
+        <label>Accepting orders</label>
+        <div class="seg" id="segStatus">
+          <button>Open</button><button>Closed</button><button class="active">Automatic</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Pickup slots</label>
+        <select><option>Every 15 minutes</option><option>Every 20 minutes</option><option>Every 30 minutes</option></select>
+      </div>
+      <div class="field">
+        <label>Minimum preparation time</label>
+        <select><option>25 minutes</option><option>35 minutes</option><option>45 minutes</option></select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Opening hours</div>
+      <table class="hours">
+        <tr><td>Monday</td><td>Closed</td></tr>
+        <tr><td>Tuesday – Thursday</td><td>17:30 – 22:00</td></tr>
+        <tr><td>Friday – Saturday</td><td>12:00 – 14:30 &nbsp;·&nbsp; 17:30 – 23:00</td></tr>
+        <tr><td>Sunday</td><td>17:30 – 22:00</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="section-title">Loyalty program</div>
+      <div class="set-row">
+        <div><div class="h">Loyalty points</div><div class="s">Guests earn 1 point per &euro;1 — linked to their phone number</div></div>
+        <button class="switch on" id="swLoyalty" role="switch" aria-checked="true" aria-label="Loyalty points"></button>
+      </div>
+      <div class="set-row">
+        <div><div class="h">Reward</div><div class="s">Free dessert at 100 points</div></div>
+        <span class="tag">Active</span>
+      </div>
+      <div class="set-row">
+        <div><div class="h">Order confirmations by SMS</div><div class="s">Guests get a text when their order is ready</div></div>
+        <button class="switch on" role="switch" aria-checked="true" aria-label="SMS confirmations"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPORTS ============ -->
+<section id="page-reports" class="hidden">
+  <div class="page-head">
+    <div>
+      <h1>Reports</h1>
+      <p>Sales, channels, top dishes and customer history</p>
+    </div>
+    <div class="periods" id="periods">
+      <button class="active" data-period="today">Today</button>
+      <button data-period="d7">7 days</button>
+      <button data-period="d30">30 days</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Orders</div><div class="num" id="repOrders">–</div></div>
+    <div class="kpi"><div class="lbl">Revenue</div><div class="num" id="repRev">–</div></div>
+    <div class="kpi"><div class="lbl">Average order</div><div class="num" id="repAvg">–</div></div>
+    <div class="kpi"><div class="lbl">Reservations</div><div class="num" id="repRes">–</div></div>
+  </div>
+
+  <div class="channels">
+    <div class="channel"><div class="ic">&#128222;</div><div><div class="num" id="chPhone">–</div><div class="lbl">AI phone orders</div></div></div>
+    <div class="channel"><div class="ic">&#127760;</div><div><div class="num" id="chOnline">–</div><div class="lbl">Online take-away</div></div></div>
+    <div class="channel"><div class="ic">&#129681;</div><div><div class="num" id="chTable">–</div><div class="lbl">QR table orders</div></div></div>
+  </div>
+
+  <div class="charts" id="chartsWrap">
+    <div class="card">
+      <div class="section-title">Orders per hour</div>
+      <div class="bar-wrap" id="chartHours"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Revenue per day</div>
+      <div class="bar-wrap" id="chartDays"></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="card in" id="popCard">
+      <div class="section-title">Most popular dishes</div>
+      <div id="popList"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Customer history — by phone number</div>
+      <table class="cust">
+        <thead><tr><th>Phone</th><th>Guest</th><th>Orders</th><th>Total</th><th>Last order</th><th></th></tr></thead>
+        <tbody id="custRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ TOAST + CAPTION ============ -->
+<div class="toast" id="toast" role="status">
+  <div class="bell">&#128276;</div>
+  <div><b id="toastTitle">New order received</b><span id="toastSub"></span></div>
+</div>
+<div class="caption" id="caption"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+
+/* ================= SEED DATA ================= */
+var SEED={
+  takeaway:[
+    {id:"#245",who:"Lucas V.",meta:"AI phone \u00b7 +32 486 \u00b7\u00b7 09 \u00b7 pickup 19:10",items:[["Pizza Quattro Formaggi",2]],total:29.00,status:"new"},
+    {id:"#244",who:"Emma D.",meta:"Online \u00b7 +32 478 \u00b7\u00b7 67 \u00b7 pickup 18:45",items:[["Pasta Carbonara",1],["Tiramisu",1]],total:21.50,status:"preparing"},
+    {id:"#241",who:"Noor B.",meta:"Online \u00b7 picked up 18:12",items:[["Pizza Margherita",1],["Panna Cotta",1]],total:19.50,status:"done"},
+    {id:"#239",who:"Karim A.",meta:"AI phone \u00b7 picked up 17:58",items:[["Lasagna al Forno",2]],total:31.00,status:"done"}
+  ],
+  table:[
+    {id:"#246",who:"Table 4",meta:"QR order \u00b7 18:31",items:[["Pizza Margherita",1],["Coca-Cola 33cl",2]],total:18.50,status:"preparing"},
+    {id:"#243",who:"Table 2",meta:"QR order \u00b7 18:05",items:[["Bruschetta Classica",2],["Chianti \u2014 glass",2]],total:26.00,status:"done"},
+    {id:"#242",who:"Table 6",meta:"QR order \u00b7 17:49",items:[["Risotto ai Funghi",1],["Insalata Mista",1]],total:24.00,status:"done"}
+  ],
+  res:[
+    {time:"19:00",name:"Sophie",size:2,status:"confirmed"},
+    {time:"19:30",name:"Willems family",size:5,status:"confirmed"},
+    {time:"21:00",name:"Nora",size:2,status:"requested"}
+  ]
+};
+var MENU_SEED=[
+  ["Bruschetta Classica","Starters",7.50,true],
+  ["Insalata Mista","Starters",8.00,true],
+  ["Pizza Margherita","Pizza",12.50,true],
+  ["Pizza Diavola","Pizza",14.50,true],
+  ["Pizza Quattro Formaggi","Pizza",14.50,true],
+  ["Pasta Carbonara","Pasta",14.00,true],
+  ["Lasagna al Forno","Pasta",15.50,true],
+  ["Risotto ai Funghi","Mains",16.00,true],
+  ["Tiramisu","Desserts",7.50,true],
+  ["Panna Cotta","Desserts",7.00,true],
+  ["Coca-Cola 33cl","Drinks",3.00,true],
+  ["San Pellegrino 50cl","Drinks",3.50,true],
+  ["Chianti \u2014 glass","Drinks",5.50,true]
+];
+var state=null, menu=null, nextId=247;
+function reseed(){
+  state=JSON.parse(JSON.stringify(SEED));
+  menu=MENU_SEED.map(function(m){return {name:m[0],cat:m[1],price:m[2],avail:m[3]};});
+  nextId=247;
+  renderBoard(); renderMenu(); resetPhone();
+}
+
+/* ================= HELPERS ================= */
+function eur(n){return "\u20ac"+n.toFixed(2)}
+var soundOn=true, audioCtx=null;
+function ding(){
+  if(!soundOn) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    [[880,0],[1174.66,0.12]].forEach(function(t){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="sine"; o.frequency.value=t[0];
+      g.gain.setValueAtTime(0.0001,audioCtx.currentTime+t[1]);
+      g.gain.exponentialRampToValueAtTime(0.25,audioCtx.currentTime+t[1]+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+t[1]+0.55);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime+t[1]); o.stop(audioCtx.currentTime+t[1]+0.6);
+    });
+  }catch(e){}
+}
+var toastTimer=null;
+function toast(title,sub){
+  $("toastTitle").textContent=title; $("toastSub").textContent=sub;
+  var t=$("toast"); t.classList.add("show"); ding();
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show")},4200);
+}
+var capTimer=null;
+function caption(text,dur){
+  var c=$("caption"); c.textContent=text; c.classList.add("show");
+  clearTimeout(capTimer); capTimer=setTimeout(function(){c.classList.remove("show")},(dur||5)*1000);
+}
+
+/* ================= NAVIGATION ================= */
+var PAGES=["dashboard","menu","qr","settings","reports"];
+function go(page){
+  PAGES.forEach(function(p){
+    $("page-"+p).classList.toggle("hidden",p!==page);
+  });
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.classList.toggle("active",t.dataset.page===page);
+  });
+  if(page==="reports") animateCharts();
+  window.scrollTo({top:0,behavior:"instant" in window?"instant":"auto"});
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){go(t.dataset.page)});
+});
+
+/* ================= DASHBOARD RENDER ================= */
+var RANK={new:0,preparing:1,ready:2,done:3};
+function chipFor(o){
+  if(o.status==="new")return '<span class="chip new">New</span>';
+  if(o.status==="preparing")return '<span class="chip preparing">Preparing</span>';
+  if(o.status==="ready")return '<span class="chip ready">Ready</span>';
+  return '<span class="chip done">'+(o.type==="table"?"Served":"Picked up")+'</span>';
+}
+function actionFor(o){
+  if(o.status==="new")return '<button class="btn sm primary" data-act>Start preparing</button>';
+  if(o.status==="preparing")return '<button class="btn sm" data-act>'+(o.type==="table"?"Mark served":"Mark ready")+'</button>';
+  if(o.status==="ready")return '<button class="btn sm" data-act>Picked up</button>';
+  return '';
+}
+function ticketHTML(o){
+  var items=o.items.map(function(it){return '<div><span class="q">'+it[1]+'\u00d7</span>'+it[0]+'</div>'}).join("");
+  return '<div class="ticket s-'+o.status+(o.fresh?' fresh':'')+'" data-id="'+o.id+'">'+
+    '<div class="top"><div><span class="who">'+o.who+'</span> <span class="id">'+o.id+'</span><div class="meta">'+o.meta+'</div></div>'+chipFor(o)+'</div>'+
+    '<div class="items">'+items+'</div>'+
+    '<div class="tear"></div>'+
+    '<div class="foot"><span class="price">'+eur(o.total)+'</span>'+actionFor(o)+'</div></div>';
+}
+function resHTML(r){
+  var chip=r.status==="confirmed"?'<span class="chip confirmed">Confirmed</span>':'<span class="chip requested">Requested</span>';
+  var act=r.status==="requested"?'<button class="btn sm primary" data-res="'+r.name+'">Confirm</button>':'';
+  return '<div class="ticket res s-'+(r.status==="confirmed"?"ready":"new")+(r.fresh?' fresh':'')+'">'+
+    '<div class="top"><div><span class="time">'+r.time+'</span> <span class="size">\u00d7'+r.size+'</span><div class="meta">'+r.name+'</div></div>'+chip+'</div>'+
+    (act?'<div class="tear"></div><div class="foot"><span></span>'+act+'</div>':'')+'</div>';
+}
+function counts(list,keys){
+  return keys.map(function(k){
+    var n=list.filter(function(o){return o.status===k[0]}).length;
+    return '<span class="mini"><b>'+n+'</b> '+k[1]+'</span>';
+  }).join("");
+}
+function renderBoard(){
+  var sortFn=function(a,b){return RANK[a.status]-RANK[b.status]};
+  var ta=state.takeaway.slice().sort(sortFn), tb=state.table.slice().sort(sortFn);
+  $("listTakeaway").innerHTML=ta.map(ticketHTML).join("");
+  $("listTable").innerHTML=tb.map(ticketHTML).join("");
+  var rs=state.res.slice().sort(function(a,b){return a.time<b.time?-1:1});
+  $("listRes").innerHTML=rs.map(resHTML).join("");
+  $("cntTakeaway").innerHTML=counts(state.takeaway,[["new","new"],["preparing","prep"],["done","done"]]);
+  $("cntTable").innerHTML=counts(state.table,[["new","new"],["preparing","prep"],["done","served"]]);
+  var reqN=state.res.filter(function(r){return r.status==="requested"}).length;
+  $("cntRes").innerHTML='<span class="mini"><b>'+reqN+'</b> requested</span><span class="mini"><b>'+state.res.filter(function(r){return r.status==="confirmed"}).length+'</b> confirmed</span>';
+  var all=state.takeaway.concat(state.table);
+  $("kpiNew").textContent=all.filter(function(o){return o.status==="new"}).length;
+  $("kpiPrep").textContent=all.filter(function(o){return o.status==="preparing"}).length;
+  $("kpiRes").textContent=state.res.length;
+  $("kpiResSub").textContent=reqN+" to confirm";
+  $("kpiDone").textContent=all.filter(function(o){return o.status==="done"}).length;
+  all.forEach(function(o){o.fresh=false}); state.res.forEach(function(r){r.fresh=false});
+}
+function findOrder(id){
+  return state.takeaway.find(function(o){return o.id===id})||state.table.find(function(o){return o.id===id});
+}
+function advance(id){
+  var o=findOrder(id); if(!o) return;
+  if(o.status==="new")o.status="preparing";
+  else if(o.status==="preparing")o.status=(o.type==="table")?"done":"ready";
+  else if(o.status==="ready")o.status="done";
+  o.fresh=true; renderBoard();
+}
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-act]");
+  if(btn){advance(btn.closest(".ticket").dataset.id); return;}
+  var rc=e.target.closest("[data-res]");
+  if(rc){
+    var r=state.res.find(function(x){return x.name===rc.dataset.res});
+    if(r){r.status="confirmed"; r.fresh=true; renderBoard();}
+  }
+});
+function addOrder(o){
+  o.fresh=true;
+  if(o.type==="table")state.table.unshift(o); else state.takeaway.unshift(o);
+  renderBoard();
+}
+
+/* ================= SIMULATED INCOMING ORDERS ================= */
+function aiOrder(){
+  var o={id:"#"+(nextId++),type:"takeaway",who:"Marco R.",meta:"AI phone \u00b7 +32 493 \u00b7\u00b7 44 \u00b7 pickup 19:25",items:[["Lasagna al Forno",1],["Insalata Mista",1]],total:23.50,status:"new"};
+  addOrder(o); toast("New order received","AI phone \u00b7 Lasagna al Forno \u00b7 pickup 19:25");
+  return o.id;
+}
+var SIM_POOL=[
+  {type:"takeaway",who:"Julie C.",meta:"Online \u00b7 pickup 19:40",items:[["Pizza Diavola",1],["Tiramisu",1]],total:22.00},
+  {type:"table",who:"Table 3",meta:"QR order \u00b7 just now",items:[["Pasta Carbonara",2]],total:28.00},
+  {type:"takeaway",who:"Tom V.",meta:"AI phone \u00b7 pickup 20:00",items:[["Pizza Margherita",2],["Coca-Cola 33cl",2]],total:31.00},
+  {type:"table",who:"Table 5",meta:"QR order \u00b7 just now",items:[["Bruschetta Classica",1],["Risotto ai Funghi",1]],total:23.50}
+];
+var simIdx=0;
+$("btnSim").addEventListener("click",function(){
+  var t=SIM_POOL[simIdx++%SIM_POOL.length];
+  var o=JSON.parse(JSON.stringify(t)); o.id="#"+(nextId++); o.status="new";
+  addOrder(o); go("dashboard");
+  toast("New order received",(o.type==="table"?o.who:o.meta.split(" \u00b7 ")[0])+" \u00b7 "+o.items[0][0]);
+});
+
+/* ================= MENU ================= */
+function renderMenu(){
+  $("menuList").innerHTML=menu.map(function(m,i){
+    return '<div class="menu-row'+(m.avail?'':' off')+'" data-mi="'+i+'">'+
+      '<div class="tile">'+(m.name.trim()[0]||"?")+'</div>'+
+      '<div><div class="nm">'+(m.name||'<input class="txt" placeholder="Dish name" data-nm style="padding:6px 10px">')+'</div><div class="cat">'+m.cat+'</div></div>'+
+      '<div><input class="price-in" data-pr value="'+m.price.toFixed(2)+'" aria-label="Price of '+m.name+'"></div>'+
+      '<div class="avail"><span>'+(m.avail?"Available":"Sold out")+'</span></div>'+
+      '<div style="text-align:right"><button class="switch'+(m.avail?' on':'')+'" data-sw role="switch" aria-checked="'+m.avail+'" aria-label="Availability of '+m.name+'"></button></div>'+
+    '</div>';
+  }).join("");
+}
+$("menuList").addEventListener("click",function(e){
+  var sw=e.target.closest("[data-sw]"); if(!sw)return;
+  var i=+sw.closest(".menu-row").dataset.mi;
+  menu[i].avail=!menu[i].avail; renderMenu();
+});
+$("menuList").addEventListener("change",function(e){
+  var row=e.target.closest(".menu-row"); if(!row)return;
+  var i=+row.dataset.mi;
+  if(e.target.hasAttribute("data-pr")){var v=parseFloat(e.target.value.replace(",","."));if(!isNaN(v))menu[i].price=v;renderMenu();}
+  if(e.target.hasAttribute("data-nm")){menu[i].name=e.target.value;renderMenu();}
+});
+$("btnAddDish").addEventListener("click",function(){
+  menu.push({name:"",cat:"New dish \u2014 type a name",price:0,avail:true});
+  renderMenu();
+  var inp=$("menuList").querySelector("[data-nm]"); if(inp)inp.focus();
+});
+function menuDemoBeat(){
+  var idx=menu.findIndex(function(m){return m.name==="Risotto ai Funghi"});
+  if(idx<0)return;
+  var row=$("menuList").querySelector('[data-mi="'+idx+'"]');
+  if(row){row.classList.add("flash"); row.scrollIntoView({block:"center",behavior:"smooth"});}
+  setTimeout(function(){
+    menu[idx].avail=false; renderMenu();
+    var r2=$("menuList").querySelector('[data-mi="'+idx+'"]'); if(r2)r2.classList.add("flash");
+  },1400);
+}
+
+/* ================= QR CODES ================= */
+function hashSeed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function drawQR(cv,text){
+  var n=29,ctx=cv.getContext("2d"),r=rng(hashSeed(text));
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,n,n);
+  ctx.fillStyle="#211E17";
+  function finder(x,y){
+    ctx.fillRect(x,y,7,7);ctx.fillStyle="#fff";ctx.fillRect(x+1,y+1,5,5);
+    ctx.fillStyle="#211E17";ctx.fillRect(x+2,y+2,3,3);
+  }
+  finder(0,0);finder(n-7,0);finder(0,n-7);
+  for(var i=8;i<n-8;i++){if(i%2===0){ctx.fillRect(i,6,1,1);ctx.fillRect(6,i,1,1);}}
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var inF=(x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8)||y===6||x===6;
+    if(!inF&&r()<0.44)ctx.fillRect(x,y,1,1);
+  }
+}
+(function buildQR(){
+  drawQR($("qrOnline"),"orderline.link/bella-roma");
+  var g=$("qrGrid"),html="";
+  for(var t=1;t<=8;t++){
+    html+='<div class="qr-card"><canvas id="qrT'+t+'" width="29" height="29"></canvas><div class="t">Table '+t+'</div><div class="lnk">orderline.link/bella-roma/t'+t+'</div></div>';
+  }
+  g.innerHTML=html;
+  for(var k=1;k<=8;k++)drawQR($("qrT"+k),"orderline.link/bella-roma/t"+k);
+})();
+
+/* ================= PHONE FLOW ================= */
+var phoneTimers=[];
+function resetPhone(){
+  phoneTimers.forEach(clearTimeout);phoneTimers=[];
+  document.querySelectorAll(".ph-item").forEach(function(el){el.classList.remove("added")});
+  $("phCount").textContent="0";$("phTotal").textContent="\u20ac0.00";
+  $("phCart").classList.remove("press");$("phSuccess").classList.remove("show");
+}
+function playPhoneFlow(){
+  resetPhone();
+  var t=function(ms,fn){phoneTimers.push(setTimeout(fn,ms))};
+  t(500,function(){document.querySelector('[data-ph="0"]').classList.add("added");$("phCount").textContent="1";$("phTotal").textContent="\u20ac14.50";});
+  t(1700,function(){document.querySelector('[data-ph="3"]').classList.add("added");$("phCount").textContent="2";$("phTotal").textContent="\u20ac18.00";});
+  t(3000,function(){$("phCart").classList.add("press")});
+  t(3700,function(){$("phSuccess").classList.add("show")});
+  t(4900,function(){
+    addOrder({id:"#"+(nextId++),type:"table",who:"Table 7",meta:"QR order \u00b7 just now",items:[["Pizza Diavola",1],["San Pellegrino 50cl",1]],total:18.00,status:"new"});
+    toast("New table order","Table 7 \u00b7 Pizza Diavola \u00b7 sent to kitchen");
+  });
+  t(7200,function(){$("phSuccess").classList.remove("show");$("phCart").classList.remove("press")});
+}
+$("btnPlayPhone").addEventListener("click",playPhoneFlow);
+
+/* ================= SETTINGS INTERACTIONS ================= */
+$("segStatus").addEventListener("click",function(e){
+  if(e.target.tagName!=="BUTTON")return;
+  this.querySelectorAll("button").forEach(function(b){b.classList.remove("active")});
+  e.target.classList.add("active");
+});
+$("langChips").addEventListener("click",function(e){
+  var c=e.target.closest(".langchip");if(c)c.classList.toggle("on");
+});
+document.querySelectorAll(".switch[role=switch]").forEach(function(sw){
+  if(sw.hasAttribute("data-sw"))return;
+  sw.addEventListener("click",function(){
+    sw.classList.toggle("on");
+    sw.setAttribute("aria-checked",sw.classList.contains("on"));
+  });
+});
+function pulseLangs(){
+  document.querySelectorAll("#langChips .langchip").forEach(function(c,i){
+    setTimeout(function(){c.classList.add("pulse");setTimeout(function(){c.classList.remove("pulse")},1400)},i*180);
+  });
+}
+
+/* ================= REPORTS ================= */
+var HOUR_LBL=["11","12","13","14","15","16","17","18","19","20","21","22"];
+var DATA={
+  today:{orders:"47",rev:"\u20ac1,186",avg:"\u20ac25.23",res:"9",phone:"14",online:"19",table:"14",
+    hours:[3,6,2,0,0,1,3,7,11,8,5,1],
+    days:{lbl:["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],val:[1890,1240,0,930,1080,1104,1186]},
+    pop:[["Pizza Margherita",9],["Pasta Carbonara",7],["Pizza Diavola",6],["Lasagna al Forno",5],["Tiramisu",5]]},
+  d7:{orders:"296",rev:"\u20ac7,430",avg:"\u20ac25.10",res:"54",phone:"86",online:"121",table:"89",
+    hours:[19,38,13,1,1,6,19,44,69,50,31,5],
+    days:{lbl:["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],val:[1890,1240,0,930,1080,1104,1186]},
+    pop:[["Pizza Margherita",46],["Pasta Carbonara",38],["Lasagna al Forno",31],["Pizza Diavola",27],["Tiramisu",24]]},
+  d30:{orders:"1,248",rev:"\u20ac31,240",avg:"\u20ac25.03",res:"186",phone:"352",online:"518",table:"378",
+    hours:[80,159,53,4,3,27,80,186,291,212,132,21],
+    days:{lbl:["Week 1","Week 2","Week 3","Week 4"],val:[7180,7690,8940,7430]},
+    pop:[["Pizza Margherita",189],["Pasta Carbonara",161],["Lasagna al Forno",142],["Pizza Diavola",118],["Tiramisu",104]]}
+};
+var CUSTOMERS=[
+  ["+32 478 \u00b7\u00b7 67","Emma D.","22","\u20ac540.75","Today 18:05",'<span class="tag">Reward unlocked</span>'],
+  ["+32 471 \u00b7\u00b7 21","Sofie M.","14","\u20ac327.50","Today 18:32","85 pts"],
+  ["+32 486 \u00b7\u00b7 09","Lucas V.","9","\u20ac212.00","Today 19:10","52 pts"],
+  ["+32 468 \u00b7\u00b7 12","David P.","6","\u20ac149.00","3 days ago","31 pts"],
+  ["+32 493 \u00b7\u00b7 44","Marco R.","1","\u20ac23.50","Today 19:25",'<span class="tag">New guest</span>']
+];
+function bars(el,labels,vals,amber){
+  var max=Math.max.apply(null,vals)||1;
+  el.innerHTML=vals.map(function(v,i){
+    var h=Math.max(4,Math.round(v/max*100));
+    return '<div class="bar'+(amber?' amber':'')+'"><i style="height:'+h+'%"></i><span class="x">'+labels[i]+'</span></div>';
+  }).join("");
+}
+function renderReports(p){
+  var d=DATA[p];
+  $("repOrders").textContent=d.orders;$("repRev").textContent=d.rev;
+  $("repAvg").textContent=d.avg;$("repRes").textContent=d.res;
+  $("chPhone").textContent=d.phone;$("chOnline").textContent=d.online;$("chTable").textContent=d.table;
+  bars($("chartHours"),HOUR_LBL,d.hours,false);
+  bars($("chartDays"),d.days.lbl,d.days.val,true);
+  var maxP=d.pop[0][1];
+  $("popList").innerHTML=d.pop.map(function(x,i){
+    return '<div class="pop-row"><span class="rk">'+String(i+1).padStart(2,"0")+'</span><span class="nm">'+x[0]+'</span><span class="ct">'+x[1]+'\u00d7</span>'+
+      '<span class="track"><i style="width:'+Math.round(x[1]/maxP*100)+'%"></i></span></div>';
+  }).join("");
+  $("custRows").innerHTML=CUSTOMERS.map(function(c){
+    return '<tr><td class="ph">'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td><td class="ph">'+c[3]+'</td><td>'+c[4]+'</td><td>'+c[5]+'</td></tr>';
+  }).join("");
+  animateCharts();
+}
+function animateCharts(){
+  var w=$("chartsWrap"),p=$("popCard");
+  w.classList.remove("in");p.classList.remove("in");
+  void w.offsetWidth;
+  requestAnimationFrame(function(){w.classList.add("in");p.classList.add("in")});
+}
+$("periods").addEventListener("click",function(e){
+  if(e.target.tagName!=="BUTTON")return;
+  this.querySelectorAll("button").forEach(function(b){b.classList.remove("active")});
+  e.target.classList.add("active");
+  renderReports(e.target.dataset.period);
+});
+
+/* ================= SOUND TOGGLE ================= */
+$("btnSound").addEventListener("click",function(){
+  soundOn=!soundOn;
+  this.innerHTML=soundOn?"\uD83D\uDD14 Sound on":"\uD83D\uDD15 Sound off";
+  this.setAttribute("aria-pressed",soundOn);
+});
+
+/* ================= DEMO ENGINE ================= */
+var demoTimers=[],lastMode="full";
+function schedule(steps){steps.forEach(function(s){demoTimers.push(setTimeout(s[1],s[0]*1000))})}
+function clearDemo(){demoTimers.forEach(clearTimeout);demoTimers=[]}
+function showOverlay(id,on){
+  var el=$(id);
+  el.classList.toggle("show",on);
+  el.setAttribute("aria-hidden",!on);
+}
+function demoUI(running){
+  $("btnFull").classList.toggle("hidden",running);
+  $("btnShort").classList.toggle("hidden",running);
+  $("btnSim").classList.toggle("hidden",running);
+  $("btnStop").classList.toggle("hidden",!running);
+}
+function stopDemo(){
+  clearDemo();
+  showOverlay("introOverlay",false);showOverlay("outroOverlay",false);
+  $("caption").classList.remove("show");
+  demoUI(false);
+}
+function startDemo(mode){
+  stopDemo(); lastMode=mode; reseed(); go("dashboard"); demoUI(true);
+  var s=[];
+  if(mode==="full"){
+    s=[
+      [0,   function(){showOverlay("introOverlay",true)}],
+      [8,   function(){showOverlay("introOverlay",false);caption("One live dashboard \u2014 every order, table and reservation.",5.5)}],
+      [14,  function(){var id=aiOrder();window.__demoOrder=id;caption("New order received \u2014 straight to the kitchen.",6)}],
+      [22,  function(){advance(window.__demoOrder);caption("Staff manage every order from one screen.",6.5)}],
+      [30,  function(){go("qr");caption("Every table gets its own QR code.",5)}],
+      [36,  function(){playPhoneFlow();caption("Guests scan, order \u2014 the kitchen receives it instantly.",9.5)}],
+      [47,  function(){go("dashboard")}],
+      [51,  function(){state.res.push({time:"20:30",name:"David",size:4,status:"requested",fresh:true});renderBoard();toast("New reservation request","20:30 \u00b7 David \u00b7 4 guests");caption("Reservations live right next to orders.",6)}],
+      [56.5,function(){var r=state.res.find(function(x){return x.name==="David"});if(r){r.status="confirmed";r.fresh=true;renderBoard()}}],
+      [60,  function(){go("menu");caption("Update the menu in seconds \u2014 no developer needed.",6.5);menuDemoBeat()}],
+      [68,  function(){go("settings");caption("Speaks your guests' language \u2014 Dutch, French, English and Chinese.",6.5);setTimeout(pulseLangs,500)}],
+      [75.5,function(){go("reports");caption("Owners see sales, top dishes and customer history.",7.5)}],
+      [84.5,function(){$("caption").classList.remove("show");showOverlay("outroOverlay",true);demoUI(false)}]
+    ];
+  }else{
+    s=[
+      [0,  function(){showOverlay("introOverlay",true)}],
+      [4.5,function(){showOverlay("introOverlay",false);caption("One live dashboard for orders, tables and reservations.",4)}],
+      [7,  function(){var id=aiOrder();window.__demoOrder=id;caption("New order \u2014 straight to the kitchen.",4)}],
+      [11.5,function(){advance(window.__demoOrder)}],
+      [13.5,function(){go("qr");playPhoneFlow();caption("Guests scan and order at the table.",6)}],
+      [21, function(){go("dashboard")}],
+      [23.5,function(){go("reports");caption("Sales, top dishes and customer history.",4.5)}],
+      [28.5,function(){$("caption").classList.remove("show");showOverlay("outroOverlay",true);demoUI(false)}]
+    ];
+  }
+  schedule(s);
+}
+$("btnFull").addEventListener("click",function(){startDemo("full")});
+$("btnShort").addEventListener("click",function(){startDemo("short")});
+$("btnStop").addEventListener("click",stopDemo);
+$("btnReplay").addEventListener("click",function(){startDemo(lastMode)});
+$("btnCloseOutro").addEventListener("click",function(){showOverlay("outroOverlay",false);go("dashboard")});
+
+/* ================= INIT ================= */
+reseed();
+renderReports("today");
+go("dashboard");
+})();
+</script>
+</body>
+</html>
